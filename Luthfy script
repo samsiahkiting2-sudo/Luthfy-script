@@ -1,0 +1,205 @@
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+local Main = Instance.new("ImageButton")
+local Frame = Instance.new("Frame")
+
+ScreenGui.Parent = game.CoreGui
+
+-- Tombol Bulat
+Main.Parent = ScreenGui
+Main.Size = UDim2.new(0,80,0,80)
+Main.Position = UDim2.new(0.4,0,0.4,0)
+Main.BackgroundTransparency = 1
+Main.Image = "rbxassetid://7072719330"
+Main.Active = true
+Main.Draggable = true
+Main.ImageColor3 = Color3.fromRGB(255,255,255)
+
+-- Frame Menu
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0,200,0,300)
+Frame.Position = UDim2.new(0.4,90,0.4,0)
+Frame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+Frame.BackgroundTransparency = 0.2
+Frame.Visible = false
+
+-- Klik bulatan buka tutup menu
+Main.MouseButton1Click:Connect(function()
+	Frame.Visible = not Frame.Visible
+end)
+
+local player = game.Players.LocalPlayer
+
+-- Status
+local edash = false
+local fakeEmote = false
+local fly = false
+local speed = false
+local fakelag = false
+local invisible = false
+local noclip = false
+
+local emoteAnim
+
+-- Update warna bulatan
+local function updateColor()
+	if edash or fakeEmote or fly or speed or fakelag or invisible then
+		Main.ImageColor3 = Color3.fromRGB(255,0,0)
+	else
+		Main.ImageColor3 = Color3.fromRGB(255,255,255)
+	end
+end
+
+-- Function buat tombol
+local function buatTombol(text, posisi)
+	local btn = Instance.new("TextButton")
+	btn.Parent = Frame
+	btn.Size = UDim2.new(1,0,0,40)
+	btn.Position = UDim2.new(0,0,0,posisi)
+	btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.Text = text.." : OFF"
+	return btn
+end
+
+local Edash = buatTombol("EDASH",0)
+local FakeEmote = buatTombol("Fake Emote",40)
+local Fly = buatTombol("Fly",80)
+local Speed = buatTombol("Speed",120)
+local FakeLag = buatTombol("Fake Lag",160)
+local Troll = buatTombol("Troll Emote",200)
+local Invisible = buatTombol("Invisible + NoClip",240)
+
+-- EDASH
+Edash.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if char then
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			edash = not edash
+			hum.WalkSpeed = edash and 60 or 16
+			Edash.Text = "EDASH : "..(edash and "ON" or "OFF")
+			updateColor()
+		end
+	end
+end)
+
+-- Fake Emote
+FakeEmote.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if char then
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			fakeEmote = not fakeEmote
+
+			if fakeEmote then
+				local anim = Instance.new("Animation")
+				anim.AnimationId = "rbxassetid://507770239"
+				emoteAnim = hum:LoadAnimation(anim)
+				emoteAnim:Play()
+			else
+				if emoteAnim then emoteAnim:Stop() end
+			end
+
+			FakeEmote.Text = "Fake Emote : "..(fakeEmote and "ON" or "OFF")
+			updateColor()
+		end
+	end
+end)
+
+-- Fly
+Fly.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if not char then return end
+
+	local root = char:FindFirstChild("HumanoidRootPart")
+	fly = not fly
+
+	if fly then
+		local bv = Instance.new("BodyVelocity")
+		bv.Name = "FlyVelocity"
+		bv.MaxForce = Vector3.new(999999,999999,999999)
+		bv.Velocity = Vector3.new(0,50,0)
+		bv.Parent = root
+	else
+		local v = root:FindFirstChild("FlyVelocity")
+		if v then v:Destroy() end
+	end
+
+	Fly.Text = "Fly : "..(fly and "ON" or "OFF")
+	updateColor()
+end)
+
+-- Speed
+Speed.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if char then
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			speed = not speed
+			hum.WalkSpeed = speed and 100 or 16
+			Speed.Text = "Speed : "..(speed and "ON" or "OFF")
+			updateColor()
+		end
+	end
+end)
+
+-- Fake Lag
+FakeLag.MouseButton1Click:Connect(function()
+	fakelag = not fakelag
+	FakeLag.Text = "Fake Lag : "..(fakelag and "ON" or "OFF")
+	updateColor()
+end)
+
+-- Troll Emote
+Troll.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if char then
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			local anim = Instance.new("Animation")
+			anim.AnimationId = "rbxassetid://4841401869"
+			local play = hum:LoadAnimation(anim)
+			play:Play()
+		end
+	end
+end)
+
+-- Invisible + NoClip
+Invisible.MouseButton1Click:Connect(function()
+
+	local char = player.Character
+	if not char then return end
+
+	invisible = not invisible
+	noclip = invisible
+
+	for _,v in pairs(char:GetDescendants()) do
+		if v:IsA("BasePart") then
+			v.Transparency = invisible and 1 or 0
+			v.CanCollide = not noclip
+		end
+
+		if v:IsA("Decal") then
+			v.Transparency = invisible and 1 or 0
+		end
+	end
+
+	Invisible.Text = "Invisible + NoClip : "..(invisible and "ON" or "OFF")
+	updateColor()
+
+end)
+
+-- Loop NoClip
+game:GetService("RunService").Stepped:Connect(function()
+	if noclip then
+		local char = player.Character
+		if char then
+			for _,v in pairs(char:GetDescendants()) do
+				if v:IsA("BasePart") then
+					v.CanCollide = false
+				end
+			end
+		end
+	end
+end)
